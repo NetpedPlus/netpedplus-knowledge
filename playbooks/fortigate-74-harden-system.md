@@ -143,7 +143,7 @@ get system status
 - ดูบรรทัด version ถ้าอยู่ในช่วง "7.4.0 through 7.4.12" = อยู่ในข่ายทั้ง 3 advisory ทางแก้ของทั้งหมดคือ "Upgrade to 7.4.13 or above"
 - FG-IR-26-270 "Out-of-bounds read in kernel" (CVE-2026-126256) ไม่ต้องยืนยันตัวตน มี virtual patch "FG-VD-62355.0day." ใน FMWP db update 26.100
 - FG-IR-26-269 sshd (CVE-2026-126255): "The product is impacted only if GPC OS Login is enabled."
-- FG-IR-26-267 "Authentication bypass by primary weakness" (CVE-2026-126253) ไม่ต้องยืนยันตัวตน: "An Authentication Bypass by Primary Weakness vulnerability [cwe-305] in FortiOS and FortiSASE ospf daemon" ไม่มี virtual patch
+- FG-IR-26-267 "Authentication bypass by primary weakness" (CVE-2026-126253) ไม่ต้องยืนยันตัวตน: "An Authentication Bypass by Primary Weakness vulnerability [cwe-305] in FortiOS and FortiSASE ospf daemon" ไม่มี virtual patch may allow an unauthenticated attacker to broadcast LSA via specially crafted request
 - ทั้ง 3 advisory ไม่มีหัวข้อ Workaround
 วิธีแก้:
 - วางแผนอัปเกรดเป็น 7.4.13 ขึ้นไป (7.4.13 เป็นรุ่นล่าสุดของสาย 7.4 ในหน้าเอกสาร Fortinet ณ 22 พ.ย. 2026)
