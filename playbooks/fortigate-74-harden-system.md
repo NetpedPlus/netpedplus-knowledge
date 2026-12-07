@@ -146,6 +146,29 @@ get system status
 - FG-IR-26-267 "Authentication bypass by primary weakness" (CVE-2026-126253) ไม่ต้องยืนยันตัวตน: "An Authentication Bypass by Primary Weakness vulnerability [cwe-305] in FortiOS and FortiSASE ospf daemon may allow an unauthenticated attacker to broadcast LSA via specially crafted request" ไม่มี virtual patch
 - ทั้ง 3 advisory ไม่มีหัวข้อ Workaround
 วิธีแก้:
-- วางแผนอัปเกรดเป็น 7.4.13 ขึ้นไป (7.4.13 เป็นรุ่นล่าสุดของสาย 7.4 ในหน้าเอกสาร Fortinet ณ 22 พ.ย. 2026)
+- วางแผนอัปเกรดเป็น 7.4.13 ขึ้นไป (FortiOS 7.4.14 ออกแล้ว: Change Log ของ release notes 7.4.14 บรรทัด 2026-11-30 "Initial release.")
 ระวัง: การอัปเกรด firmware ทำให้เครื่อง reboot ต้องทำในช่วง maintenance และวางแผนคู่ HA ตาม Upgrade Path ของ Fortinet
-ที่มา: FortiGuard PSIRT FG-IR-26-270 https://www.fortiguard.com/psirt/FG-IR-26-270 และ FG-IR-26-269 https://fortiguard.fortinet.com/psirt/FG-IR-26-269 และ FG-IR-26-267 https://fortiguard.fortinet.com/psirt/FG-IR-26-267 และ FortiOS 7.4 document library https://docs.fortinet.com/product/fortigate/7.4
+ที่มา: FortiGuard PSIRT FG-IR-26-270 https://www.fortiguard.com/psirt/FG-IR-26-270 และ FG-IR-26-269 https://fortiguard.fortinet.com/psirt/FG-IR-26-269 และ FG-IR-26-267 https://fortiguard.fortinet.com/psirt/FG-IR-26-267 และ FortiOS 7.4 document library https://docs.fortinet.com/product/fortigate/7.4 และ FortiOS 7.4.14 Release Notes Change Log https://docs.fortinet.com/document/fortigate/7.4.14/fortios-release-notes/553516/change-log
+
+## 8. PSIRT FG-IR-26-273 HA ไม่ต้องยืนยันตัวตน (FortiOS 7.4.0 ถึง 7.4.12)
+
+คำค้น: fg-ir-26-273, cve-2026-126259, ช่องโหว่ ha, ha packets, fgsp, fgcp, standalone-config-sync, standalone-cluster, autoscale, psksecret, ha encryption, ha authentication, ช่องโหว่ fortigate ha, virtual patch
+อาการ: FortiGuard ประกาศ FG-IR-26-273 "Unauthenticated adjacent command execution via HA" (Published Nov 10, 2026 / Updated Nov 16, 2026) ระดับ Critical CVSSv3 9.0 ต้องรู้ว่าเครื่องอยู่ในข่ายหรือไม่ และควรตั้งค่าอะไรเพิ่มหลังอัปเกรด
+คำสั่งตรวจ:
+```
+get system status
+```
+อ่านผล:
+- ดูบรรทัด version แถว FortiOS 7.4 ในหน้า advisory: "7.4.0 through 7.4.12" ทางแก้ "Upgrade to 7.4.13 or above"
+- ข้อความ advisory: "with HA FGSP + standalone-config-sync, or autoscale to execute command as super admin via crafted HA packets."
+- "FortiGate HA clusters running FGCP (both active-passive and active-active) are also affected on vulnerable pre-fix versions."
+- "However, exploitation requires HA-segment adjacent attack vector."
+- Virtual patch: "Virtual Patch named "FG-VD-61445.0day." is available in FMWP db update 26.082"
+วิธีแก้:
+- อัปเกรดเป็น 7.4.13 ขึ้นไป
+- หลังอัปเกรด advisory แนะนำ: "In environments where the HA L2 segment is not fully trusted, on fixed versions, enable the following configuration:" (วางเองที่ CLI ห้ามให้ NetPED+ รัน เพราะเปลี่ยนค่าและมีรหัสลับ)
+  - FGCP HA (a-p หรือ a-a) และ standalone-config-sync ที่ไม่มี FGSP peers: `config system ha` / `set password <secret>` / `set encryption enable` / `set authentication enable` / `end`
+  - standalone-config-sync ที่มี FGSP peers: ทำแบบข้างบน และ `config system standalone-cluster` / `set encryption enable` / `set psksecret <secret>` / `end`
+  - Autoscale: `config system autoscale` / `set psksecret <secret>` / `end`
+ระวัง: การอัปเกรด firmware ทำให้เครื่อง reboot ต้องทำในช่วง maintenance และวางแผนคู่ HA ตาม Upgrade Path ของ Fortinet / การเปลี่ยนค่า HA ทำบน cluster ที่ใช้งานจริง ให้ทำในช่วง maintenance (ผลกระทบต่อ cluster ไม่พบที่มาในหน้า advisory)
+ที่มา: FortiGuard PSIRT FG-IR-26-273 https://fortiguard.fortinet.com/psirt/FG-IR-26-273
