@@ -100,3 +100,21 @@ get system status
 - FG-IR-26-251 ถ้า admin profile เปิด JSON API ไว้ ลดความเสี่ยงได้ด้วยการวางเองใน CLI: `config system admin profile` / `edit <profile name>` / `set rpc-permit none` / `end`
 ระวัง: `set rpc-permit none` ตัดสิทธิ์ JSON API ของ profile นั้น ระบบที่เรียก API ของ FAZ ด้วย admin ใน profile นี้จะใช้ไม่ได้ การอัปเกรด firmware ทำให้เครื่อง reboot ต้องทำในช่วง maintenance
 ที่มา: FortiGuard PSIRT FG-IR-26-251 https://fortiguard.fortinet.com/psirt/FG-IR-26-251 และ FG-IR-26-246 https://fortiguard.fortinet.com/psirt/FG-IR-26-246 และ FG-IR-26-236 https://fortiguard.fortinet.com/psirt/FG-IR-26-236 และ FG-IR-26-229 https://fortiguard.fortinet.com/psirt/FG-IR-26-229 และ FortiAnalyzer 7.4.0 CLI Reference system status https://docs.fortinet.com/document/fortianalyzer/7.4.0/cli-reference/714660/system-status
+
+## PSIRT ธันวาคม 2026: FG-IR-26-295, FG-IR-26-294, FG-IR-26-293 (FortiAnalyzer 7.4.0 ถึง 7.4.11)
+คำค้น: fg-ir-26-295, fg-ir-26-294, fg-ir-26-293, cve-2026-149137, cve-2026-149136, cve-2026-149135, clusterd, oftp, log device-selector, psirt ธันวาคม, ช่องโหว่ fortianalyzer, faz 7.4.12
+อาการ: 3 advisory (Dec 9, 2026) กระทบ FortiAnalyzer 7.4 ระดับ Critical 1 รายการ (FG-IR-26-295) และ High 2 รายการ
+คำสั่งตรวจ:
+```
+get system status
+```
+อ่านผล:
+- FG-IR-26-295 "Improper limitation of a pathname to a restricted directory in clusterd" (CVE-2026-149137, Critical CVSSv3 9.8): แถว FortiAnalyzer 7.4 "7.4.0 through 7.4.11" ทางแก้ "Upgrade to 7.4.12 or above" ไม่มี Workaround
+- FG-IR-26-294 "Improper authentication in OFTP" (CVE-2026-149136, High 8.3): "7.4.0 through 7.4.11" / "Upgrade to 7.4.12 or above" ไม่มี Workaround
+- FG-IR-26-293 "Incorrect comparison in clusterd" (CVE-2026-149135, High 8.2): "7.4.7 through 7.4.11" / "Upgrade to 7.4.12 or above"
+- FG-IR-26-290 และ FG-IR-26-292 (Dec 9, 2026): แถว FortiAnalyzer 7.4 "Not affected"
+วิธีแก้:
+- วางแผนอัปเกรดเป็น 7.4.12 ขึ้นไป (รุ่นเดียวกับที่แก้ PSIRT พฤศจิกายน 2026)
+- FG-IR-26-293 workaround ตาม advisory (จำกัดให้เฉพาะ IP ของอุปกรณ์ส่ง log) วางเองที่ CLI ห้ามให้ NetPED+ รัน: `config system log device-selector` / `edit 1` / `set type srcip` / `set srcip <allowed address/address range>` / `set srcip-mode any` / `set action include` / `next` / `end` หรือใช้ local-in policy: `config system local-in-policy` / `edit 1` / `set protocol tcp` / `set action accept` / `set dport "514"` / `set src <allowed address/address range>` / `next` / `edit 2` / `set protocol tcp` / `set dport "514"` / `set action drop` / `next` / `end`
+ระวัง: ถ้า IP ใน device-selector หรือ local-in policy ไม่ครบ FortiGate ที่ไม่อยู่ในรายการจะส่ง log เข้า FAZ ไม่ได้ (ไม่พบที่มาของผลกระทบในหน้า advisory) / การอัปเกรด firmware ทำให้เครื่อง reboot ต้องทำในช่วง maintenance
+ที่มา: FortiGuard PSIRT FG-IR-26-295 https://fortiguard.fortinet.com/psirt/FG-IR-26-295 และ FG-IR-26-294 https://fortiguard.fortinet.com/psirt/FG-IR-26-294 และ FG-IR-26-293 https://fortiguard.fortinet.com/psirt/FG-IR-26-293 และ FG-IR-26-290 https://www.fortiguard.com/psirt/FG-IR-26-290 และ FG-IR-26-292 https://fortiguard.fortinet.com/psirt/FG-IR-26-292 และ FortiAnalyzer 7.4.0 CLI Reference system status https://docs.fortinet.com/document/fortianalyzer/7.4.0/cli-reference/714660/system-status
