@@ -77,3 +77,22 @@ show interface <interface-id> switchport
 - assign VLAN ไป access port: `configure terminal` → `interface <interface-id>` → `switchport mode access` → `switchport access vlan <id>` → `end` (เอกสาร: Configuring VLANs, IOS-XE 17.15)
 - บันทึก config: `copy running-config startup-config` (เอกสาร: Configuring VLANs, IOS-XE 17.15)
 ที่มา: Cisco IOS-XE 17.15 Configuring VLANs https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-15/configuration_guide/vlan/b_1715_vlan_9300_cg/configuring_vlans.html
+
+## SNMPv3 user ไม่ติด ACL หลัง reload (config ยาวเกิน 255 ตัวอักษร, CVE-2025-20151)
+
+คำค้น: snmpv3, snmp-server user, snmp acl, acl หาย, หลัง reload, 255 characters, cve-2025-20151, cisco-sa-snmpv3-qkeyvzsy, length check error, ช่องโหว่ snmp
+อาการ: SNMPv3 user ที่ผูก ACL ไว้ พอ reload แล้ว ACL ไม่มีผล หรือชื่อ ACL ถูกตัด (advisory Medium, Last Updated 2026 December 10)
+คำสั่งตรวจ:
+```
+show snmp user <username>
+```
+อ่านผล:
+- ดูชื่อ access-list ว่าตรงกับที่ตั้งไว้ครบทุกตัวอักษร ถ้าหายหรือถูกตัดหลัง reload = เข้าอาการนี้
+- "If the length of the configuration line exceeds 255 characters, the device is affected." (นับบรรทัด SNMPv3 user ใน startup config ซึ่งยาวกว่าที่พิมพ์ เพราะรหัสถูกเข้ารหัสแล้ว)
+- กระทบ IOS และ IOS XE ทุกรุ่นที่ตั้ง SNMPv3 ไว้ ณ วันที่ประกาศ / รุ่น 27.1.1 ขึ้นไปตรวจความยาวเอง และจะไม่รับ config ที่ยาวเกิน
+วิธีแก้:
+- Cisco ไม่ออกรุ่นแก้: "Cisco does not plan to release a fix that addresses this vulnerability." ให้ใช้ workaround
+- ย้ายชื่อ ACL (IPv4 / IPv6) ไปไว้ที่ SNMPv3 group แทน user หรือ
+- ย่อชื่อ user, group และ ACL ให้บรรทัดใน startup config ยาวไม่เกิน 255 ตัวอักษร
+ระวัง: แก้ SNMPv3 user / group ผิดทำให้ระบบ monitoring อ่านค่าไม่ได้ และหน้า advisory ไม่ได้ให้คำสั่ง CLI ของ workaround ให้ผู้ดูแลทำเอง
+ที่มา: Cisco IOS and IOS XE Software SNMPv3 Configuration Restriction Vulnerability https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-snmpv3-qKEYvzsy
