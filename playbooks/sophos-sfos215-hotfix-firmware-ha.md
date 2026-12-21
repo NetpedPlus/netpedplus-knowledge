@@ -67,19 +67,42 @@ system diagnostic show version-info
 
 ## ช่องโหว่ kernel TCP CVE-2026-98432 กับ SFOS 21.5 (hotfix HF110626.1)
 
-คำค้น: cve-2026-98432, hf110626.1, kernel tcp, ช่องโหว่ kernel, hotfix list, อัปเกรด sfos 22
-อาการ: advisory sophos-sa-20261102-linux-kernel-tcp (High) ต้องรู้ว่า SFOS 21.5 ได้ hotfix หรือไม่ (advisory ระบุ Workaround: No)
+คำค้น: cve-2026-98432, hf110626.1, kernel tcp, ช่องโหว่ kernel, hotfix list, 21.5 mr1, 21.5 mr2, 21.5 ga, อัปเกรด sfos
+อาการ: advisory sophos-sa-20261102-linux-kernel-tcp (Updated 2026 Dec 8) ต้องรู้ว่า SFOS 21.5 ได้ hotfix หรือไม่ (advisory ระบุ Workaround: No)
 คำสั่งตรวจ:
 ```
 system diagnostic show version-info
+system hotfix list
 ```
 อ่านผล:
-- ดูเวอร์ชัน SFOS ของเครื่อง advisory ระบุว่า hotfix ออกให้เฉพาะ "v23.0 GA, v23.0 EAP1 and v22.0 MR3" (6 พ.ย. 2026) และ "v22.0 GA, v22.0 MR1 and v22.0 MR2" (19 พ.ย. 2026)
-- ถ้าเป็น SFOS 21.5: advisory เขียนว่า "If your firewall is running a different version, we recommend upgrading to a supported version (v22.0 or v23.0) to receive the hotfix."
-- advisory: "Sophos is not aware of any public reports of this vulnerability being exploited in the wild at this time."
+- SFOS 21.5 MR1 และ 21.5 MR2 มี hotfix แล้ว: "and on December 02, 2026 for v21.5 MR1, v21.5 MR2 and v19.0 MR2."
+- SFOS 21.5 GA ไม่อยู่ในรายการรุ่นที่ได้ hotfix ต้องอัปเกรดก่อน: "As the hotfix isn't yet available for all firewall versions, you must first upgrade to a version listed above."
+- `system hotfix list` ต้องเห็น HF110626.1 สถานะ Installed ("Confirm that HF110626.1 appears in the list.") ใน HA คำสั่งนี้ใช้ได้เฉพาะเครื่อง primary
 วิธีแก้:
-- อัปเกรดเป็น v22.0 หรือ v23.0 ตามหัวข้อ "ลำดับการอัปเกรดบนคู่ HA" แล้วตรวจ hotfix ที่ Device Console (เมนู 4) ด้วย `system hotfix list` ต้องเห็น HF110626.1 สถานะ Installed (ใน HA คำสั่งนี้ใช้ได้เฉพาะเครื่อง primary)
-- ถ้ายังไม่เปิดติดตั้ง hotfix อัตโนมัติ วางเองที่ Device Console: `system hotfix enable`
-- hotfix ผูกกับเวอร์ชันที่ลง อัปเกรดเวอร์ชันแล้วต้องลงใหม่
-ระวัง: ต้อง restart firewall เพื่อติดตั้ง hotfix ("interrupts traffic, so schedule it during a maintenance window") บนคู่ HA ให้ restart เครื่อง auxiliary ก่อน แล้วค่อย primary
+- 21.5 MR1 / MR2: hotfix ดาวน์โหลดเองถ้าเปิดติดตั้ง hotfix อัตโนมัติ (ค่าเริ่มต้นคือเปิด) แล้ว restart firewall เพื่อติดตั้ง
+- 21.5 GA: อัปเกรดเป็นรุ่นที่ได้ hotfix ก่อน ตามหัวข้อ "ลำดับการอัปเกรดบนคู่ HA" หลังอัปเกรด hotfix อาจใช้เวลาถึง 30 นาทีจึงพร้อม แล้ว restart อีกครั้งเพื่อติดตั้ง
+- ถ้ายังไม่เปิดติดตั้ง hotfix อัตโนมัติ วางเองที่ Device Console (เมนู 4): `system hotfix enable`
+- hotfix ผูกกับเวอร์ชันที่ลง: "A hotfix applies to the SFOS version it's installed on and isn't part of the firmware yet."
+ระวัง: ต้อง restart firewall ("Restarting the firewall interrupts traffic, so schedule it during a maintenance window.") บนคู่ HA ให้ restart เครื่อง auxiliary ก่อน รอให้กลับมา แล้วค่อย primary
 ที่มา: Sophos Advisory: Linux Kernel TCP Vulnerability (CVE-2026-98432) https://www.sophos.com/en-us/security-advisories/sophos-sa-20261102-linux-kernel-tcp และ Sophos Firewall: Hotfix for CVE-2026-98432 kernel vulnerability https://community.sophos.com/sophos-xg-firewall/b/blog/posts/sophos-firewall-hotfix-for-cve-2026-98432-kernel-vulnerability
+
+## NemesIIS CVE-2026-142748 ป้องกัน IIS หลัง Sophos Firewall (hotfix WAF HF121526.1)
+
+คำค้น: nemesiis, cve-2026-142748, hf121526.1, ช่องโหว่ iis, asp.net, web server protection, protection policy, common threat filter, 2313414, 67593, 67594, 67595
+อาการ: มี IIS เผยแพร่ผ่าน Sophos Firewall ต้องรู้ว่า SFOS 21.5 ได้ hotfix ของ WAF หรือไม่ และต้องตั้งค่าอะไร (คำแนะนำ Sophos, Updated December 15, 2026)
+คำสั่งตรวจ:
+```
+system hotfix show
+system hotfix list
+```
+อ่านผล:
+- รายการรุ่นที่ได้ HF121526.1 มีเฉพาะ v23 (23.0 GA, 23.0 EAP1) และ v22 (22.0 MR3, 22.0 MR2, 22.0 MR1, 22.0 GA) ไม่มี SFOS 21.5 ในรายการ และหน้านั้นไม่ได้อธิบายกรณี 21.5
+- `system hotfix show` ปกติขึ้น "Hotfix auto installation is Enabled"
+- บน v22 / v23 ดู `system hotfix list` ว่ามี HF121526.1 หรือยัง (hotfix นี้ "No appliance reboot is required.")
+- "Standard DNAT / port-forwarding rules bypass WAF inspection." = IIS ที่เปิดด้วย DNAT ไม่ได้การป้องกันจาก hotfix นี้
+วิธีแก้:
+- IPS: ผูก IPS policy กับทุก rule ที่เปิด inbound ไป IIS ตั้งเป็น Drop ไม่ใช่ alert only ใช้ signature ล่าสุด "including signature IDs 2313414, 67593, 67594, 67595"
+- WAF: ไปที่ Web Server Protection > Protection Policies แก้ policy ของ IIS ที่เผยแพร่ ตั้ง Mode เป็น Reject, เปิด Common threat filter, เลือก Application attacks แล้วตรวจว่า policy ผูกกับ rule ใน Web Server Protection > Web Server Rules และ rule นั้นทำ SSL/TLS offloading
+- ลง .NET Framework cumulative update ของ Microsoft บน Windows ทุกเครื่องหลัง firewall (hotfix เป็นแค่ "perimeter-level virtual patching")
+ระวัง: Mode Reject และ IPS แบบ Drop จะบล็อก traffic จริง อาจกระทบผู้ใช้ถ้าจับผิด ให้ทำในช่วง maintenance และเฝ้าดู log (ผลกระทบนี้ไม่พบที่มาในหน้า Sophos)
+ที่มา: Sophos NemesIIS (CVE-2026-142748) Sophos Firewall guidance https://www.sophos.com/en-us/blog/nemesiis-cve-2026-142748-sophos-firewall-guidance
